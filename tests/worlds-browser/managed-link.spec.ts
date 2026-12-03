@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {PGlite} from '@electric-sql/pglite';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
-import {SESSION_COOKIE,token,session} from '@worlds-hub/auth';
+import {SESSION_COOKIE,token} from '@worlds-hub/auth';
 import {hash} from '@worlds-hub/auth/store';
 import {createWorldsConfig,worldsRoute} from '../../lib/auth/worlds';
 import {resolveProjectIdentity,projectStatus} from '../../lib/auth/project-identity';
@@ -37,17 +37,14 @@ for(const recover of [false,true])for(const locale of ['de','en'] as const)test(
    if(!recover)await query('INSERT INTO neon_auth.session VALUES($1,$2,$3,$4)',[state.nativeSessionId,id,new Date(nativeCreatedAt).toISOString(),new Date(nativeExpiresAt).toISOString()]);
    const cookie=()=>SESSION_COOKIE+'='+raw+(state.nativeCookie?'; __Secure-neon-auth.session_token=native-fixture':'');
    const modelRequest=(path:string,method='GET',body?:string)=>new Request(origin+path,{method,headers:{origin,cookie:cookie(),...(body!==undefined?{'content-type':'application/x-www-form-urlencoded'}:{})},...(body!==undefined?{body}:{})});
-   const identity=(request:Request)=>resolveProjectIdentity(request,config,query,async()=>({user:state.nativeActive&&state.nativeCookie?await transitionUser({id,name:'Historical author',sessionId:state.nativeSessionId,createdAt:nativeCreatedAt,expiresAt:nativeExpiresAt,validatedAt:Date.now()},query):null,error:null}));
+   const identity=(request:Request)=>resolveProjectIdentity(request,config,query,async()=>{throw new Error('A migration proof is not an application session');});
    const owner=async()=>{if(!state.nativeCookie||!state.nativeActive)throw new Error('No current native owner');return {name:'Historical author',proof:{kind:'managed-auth-session' as const,issuer:'https://native.test/auth',accountId:id,sessionId:'native-fixture-session',createdAt:nativeCreatedAt,expiresAt:nativeExpiresAt,validatedAt:Date.now(),privileged:false}};};
    const handle=async(request:Request)=>{
     const path=new URL(request.url).pathname;
-    if(path==='/auth/status'){
-     const status=projectStatus(await identity(request));if(status.source==='legacy')status.csrf=(await session(request,config))?.csrf;
-     return Response.json(status);
-    }
+    if(path==='/auth/status')return Response.json(projectStatus(await identity(request)));
     if(path==='/auth/worlds/link'||path==='/auth/worlds/confirm')return managedLinkRoute(request,config,query,owner);
     if(path==='/auth/logout')return projectLogout(request,config,async()=>{state.signOuts++;state.nativeActive=false;state.nativeCookie=false;return Response.json({success:true});});
-    return worldsRoute(request,config,query,state.nativeCookie&&state.nativeActive?{id,name:'Historical author'}:false);
+    return worldsRoute(request,config,query,async()=>state.nativeCookie&&state.nativeActive&&!!await transitionUser({id,name:'Historical author',sessionId:state.nativeSessionId,createdAt:nativeCreatedAt,expiresAt:nativeExpiresAt,validatedAt:Date.now()},query,undefined,true));
    };
    const entry={...entryInput.parse({kind:'word',phrase:'Original contribution stays unchanged',language:'de',literal:'Original counterpart'}),id:entryId,status:'community',authorName:'',createdAt:'2026-01-01T00:00:00Z',revision:0};
    await page.route('**/api/**',async route=>{
@@ -101,10 +98,8 @@ for(const recover of [false,true])for(const locale of ['de','en'] as const)test(
     await dialog.locator('input[name="password"]').fill('Synthetic browser password!');await dialog.locator('form button').click();
     await expect(page).toHaveURL(new RegExp('/auth/worlds'+(locale==='en'?'-en':'')+'\\?next=%2Fme'));
    }else{
-    await page.goto('/me');await expect(page.getByText(entry.phrase,{exact:true})).toBeVisible();
-    await page.getByRole('button',{name:locale.toUpperCase(),exact:true}).click();
-    const account=page.getByRole('link',{name:locale==='en'?'Worlds account':'Worlds-Konto',exact:true});
-    await expect(account).toHaveAttribute('href',new RegExp('/auth/worlds'+(locale==='en'?'-en':'')+'\\?next=%2Fme'));await account.click();
+    await page.goto('/me');await expect(page.getByText(entry.phrase,{exact:true})).toHaveCount(0);
+    await page.goto('/auth/worlds'+(locale==='en'?'-en':'')+'?next=%2Fme');
    }
    await page.getByRole('button',{name:locale==='en'?'Keep your existing account':'Bisheriges Konto übernehmen',exact:true}).click();
    await expect(page.getByText('Historical author',{exact:true})).toBeVisible();await expect(page.getByText('Central reader',{exact:true})).toBeVisible();

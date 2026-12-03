@@ -74,7 +74,7 @@ test("Worlds resolves only an explicitly mapped local learner and revokes access
     const learner = await mappedLearningUser(request, config, query);
     assert.deepEqual(learner, {id, name:"Existing learner"});
     const otherLogin = new Request(origin + "/auth/status", {headers: {cookie: cookie + "; __Secure-neon-auth.session_token=fixture"}});
-    assert.deepEqual(await (await worldsRoute(otherLogin, config, query)).json(), {user:null});
+    assert.deepEqual(await (await worldsRoute(otherLogin, config, query)).json(), {user:learner});
     assert.deepEqual(await query("SELECT id FROM vocabulary_notebooks WHERE owner_id=$1", [learner!.id]), [{id:"old-private-notebook"}]);
     assert.equal(await mappedLearningUser(new Request("https://other-pilot.test/auth/status", {headers: {cookie}}), config, query), undefined);
     await query('UPDATE neon_auth."user" SET banned=true WHERE id=$1', [id]);

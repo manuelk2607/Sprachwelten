@@ -5,6 +5,8 @@ import { spawnSync } from "node:child_process";
 import { neon } from "@neondatabase/serverless";
 import { readLimitBindings } from "../lib/read-guard.ts";
 import { isWorldsProductionTarget, worldsProductionVariables } from "../lib/worlds-production.ts";
+import { assertWorldsCutoverReady } from "./check-worlds-cutover.mts";
+import { checkLiveRelease } from "./check-live-release.mts";
 
 const dryRun = process.argv.includes("--dry-run");
 const accountId = "ec3c070d8e4f88d2fc533d7d797f2daa";
@@ -15,8 +17,10 @@ if (!dryRun) {
   if (!isWorldsProductionTarget({ ...process.env, ...worldsProductionVariables })) {
     throw new Error("Worlds requires the exact Sprachwelten production database and its native Auth endpoint.");
   }
-  const sql = neon(process.env.DATABASE_URL!);
-  const [ready] = await sql`SELECT
+}
+const productionSql = dryRun ? null : neon(process.env.DATABASE_URL!);
+if (productionSql) {
+  const [ready] = await productionSql`SELECT
     to_regclass('public.worlds_auth_sessions') IS NOT NULL
     AND to_regclass('public.worlds_project_accounts') IS NOT NULL
     AND to_regclass('public.worlds_legacy_sessions') IS NOT NULL
@@ -51,8 +55,46 @@ delete config.route;
 delete config.dispatch_namespaces;
 const configPath = path.join(directory, "wrangler.direct.json");
 writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+const preflight = spawnSync(process.execPath, ["scripts/test-production-worker.mts", configPath], {
+  cwd: root,
+  stdio: "inherit",
+  timeout: 45_000,
+  env: {
+    ...process.env,
+    CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
+    CLOUDFLARE_INCLUDE_PROCESS_ENV: "false",
+  },
+});
+if (preflight.error && "code" in preflight.error && preflight.error.code === "ETIMEDOUT") {
+  throw new Error("Sprachwelten Worker route checks timed out. Move dist aside, run npm run build, then retry.", { cause: preflight.error });
+}
+if (preflight.error) throw preflight.error;
+if (preflight.status !== 0) throw new Error("Sprachwelten Worker route checks failed before upload.");
+
+const wrangler = "node_modules/wrangler/bin/wrangler.js";
+let previousVersion: string | undefined;
+if (productionSql) {
+  const history = spawnSync(process.execPath, [wrangler, "deployments", "list", "--config", configPath, "--json"], {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+    timeout: 30_000,
+  });
+  if (history.error) throw history.error;
+  if (history.status !== 0) throw new Error("Could not record the current Sprachwelten deployment before upload.");
+  const deployments = JSON.parse(history.stdout) as {
+    created_on: string;
+    versions: { percentage: number; version_id: string }[];
+  }[];
+  const latest = deployments.sort((a, b) => Date.parse(b.created_on) - Date.parse(a.created_on))[0];
+  previousVersion = latest?.versions.length === 1 && latest.versions[0].percentage === 100
+    ? latest.versions[0].version_id : undefined;
+  console.log("Previous Sprachwelten deployment:", latest?.versions ?? []);
+  await assertWorldsCutoverReady(statement => productionSql.query(statement));
+}
+
 const result = spawnSync(process.execPath, [
-  "node_modules/wrangler/bin/wrangler.js",
+  wrangler,
   "deploy",
   "--config",
   configPath,
@@ -61,3 +103,12 @@ const result = spawnSync(process.execPath, [
 ], { cwd: root, stdio: "inherit" });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
+if (!dryRun && result.status === 0) {
+  try {
+    await checkLiveRelease();
+    console.log("Live production checks passed for DE/EN learning, Worlds sign-in and cross-project sign-out.");
+  } catch (error) {
+    if (previousVersion) console.error(`Restore the previous Sprachwelten version if needed: ${previousVersion}`);
+    throw error;
+  }
+}

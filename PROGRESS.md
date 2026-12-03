@@ -42,7 +42,10 @@ Builds ist offen. Der Release erfasst jetzt die zuvor aktive Worker-Version
 und prüft nach dem Upload Lern- und Kontoseiten in DE/EN, PKCE-Anmeldestart,
 Abmeldeempfänger und gesperrten direkten Altlogin. Typprüfung, Lint, zwei
 gezielte Prüftests und der Produktions-Trockenlauf bestanden. Die neue
-Live-Prüfung steht für die noch ausstehende Veröffentlichung aus.
+Live-Prüfung steht für die noch ausstehende Veröffentlichung aus. Der
+[GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47127070532)
+für `b50435c` bestand inklusive Audit, Build, beiden Paketprüfungen, 156
+allgemeiner und 48 Worlds-Browserfälle.
 Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1) bleibt zur
 erneuten Veröffentlichung im eigenen Terminal offen.
 

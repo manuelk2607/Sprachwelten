@@ -13,6 +13,11 @@ Sprachwelten-Anmeldung bleibt nur im separaten Betrieb ohne Worlds verfügbar.
 235 Tests, Typprüfung, Lint, Übersetzungsprüfung, Build und der Cloudflare-
 Trockenlauf bestanden. 20 gezielte Browserfälle in DE und EN bestanden mit
 Chromium bei 1280 px und WebKit bei 320 px.
+Der erste GitHub-Lauf stoppte beim Abhängigkeitsaudit wegen fünf Meldungen
+in vier indirekten Abhängigkeiten. Der Korrekturcommit aktualisiert
+`cross-spawn` auf 7.1.2, `minimatch` auf 11.0.8, `terser` auf 5.51.4 und `ws`
+auf 8.23.0. Nach `npm ci` bestanden der vollständige Audit ohne Ausnahmen,
+Lint, Typprüfung, Build und der Cloudflare-Trockenlauf erneut.
 
 Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
 keine laufenden Altsitzungen oder gültigen Übergangseinträge. Unmittelbar vor

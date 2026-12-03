@@ -31,7 +31,10 @@ Der Release startet den fertig gebauten Worker vor dem Upload lokal mit
 synthetischen Bindungen. Er prüft beide Lernseiten, Worlds-Routen und den
 gesperrten direkten Altlogin. Der alte lokale Build mit doppelten
 Artefaktdateien bestand die Routenprüfung nicht. Ein frischer Build bestand
-den Produktions-Trockenlauf, ebenso 235 Tests, Typprüfung und Lint.
+den Produktions-Trockenlauf. Ein Testworker ohne Lernroute wurde mit 404
+abgewiesen. Die [GitHub-Prüfung](https://github.com/manuelk2607/Sprachwelten/actions/runs/47076109361)
+für `d61603f` bestand inklusive 235 Tests, Typprüfung, Lint, Audit, Build,
+beider Paketprüfungen, 156 allgemeiner und 48 Worlds-Browserfälle.
 Die genaue Ursache der veröffentlichten 404 ist noch nicht belegt.
 Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1) bleibt zur
 erneuten Veröffentlichung im eigenen Terminal offen.

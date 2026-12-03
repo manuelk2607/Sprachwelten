@@ -20,15 +20,17 @@ auf 8.23.0. Nach `npm ci` bestanden der vollständige Audit ohne Ausnahmen,
 Lint, Typprüfung, Build und der Cloudflare-Trockenlauf erneut.
 Der [GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47006982229)
 für `92aaf09` bestand einschließlich Audit, Worker-Paketprüfungen, 156
-allgemeinen und 48 Worlds-Browserfällen. Die Cloudflare-Anmeldung ist
-abgelaufen. Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1)
-ist produktiv noch nicht veröffentlicht.
+allgemeinen und 48 Worlds-Browserfällen. Die neue befristete Cloudflare-
+Anmeldung wurde bestätigt. Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1)
+wartet auf die vom Betreiber gewünschte Veröffentlichung im eigenen Terminal.
 
 Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
-keine laufenden Altsitzungen oder gültigen Übergangseinträge. Unmittelbar vor
+keine laufenden Altsitzungen oder gültigen Übergangseinträge, erneut bestätigt
+am 03.12. unmittelbar nach der Anmeldung. Unmittelbar vor
 der Veröffentlichung erneut prüfen und bei belegten laufenden Altsitzungen
 das Ende der Sitzung abwarten. Der Stand benötigt keine neue Migration.
-Die bisherige Produktionsversion dient nach Bestätigung als Rücknahmeziel.
+Die zu 100 Prozent laufende Version `98dcddf7-a0dc-4001-92de-7dd9207f658e`
+ist als Rücknahmeziel bestätigt.
 
 ## Unvollständiger Rücksprung von der Worlds-Anmeldung
 

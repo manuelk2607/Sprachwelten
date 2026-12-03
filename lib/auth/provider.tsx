@@ -66,9 +66,4 @@ export function useApplicationUser() {
   const worlds = useContext(WorldsContext);
   return worlds.enabled?worlds.user:session?.user??null;
 }
-export function useApplicationSource():ProjectStatus['source']{
-  const session=useAuthSession(),worlds=useContext(WorldsContext);
-  return worlds.enabled?worlds.source:session?.user?'legacy':'anonymous';
-}
-
 export const useLearningUser=useApplicationUser;

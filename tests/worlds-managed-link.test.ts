@@ -38,7 +38,7 @@ test('a valid native credential outside the frozen legacy roster cannot create a
 test('the HTTP takeover flow keeps historical ownership, escapes account names, consumes once and returns to the private page',async()=>{
  const f=await fixture();try{
   const before=await f.query('SELECT * FROM neon_auth."user" ORDER BY id',[]),contents=await f.query('SELECT * FROM content_entries',[]);
-  const account=await worldsRoute(new Request(f.origin+'/auth/worlds-en?next=%2Fme',{headers:{cookie:SESSION_COOKIE+'='+f.raw}}),f.config,f.query,{id:f.id,name:'Historical <owner>'});
+  const account=await worldsRoute(new Request(f.origin+'/auth/worlds-en?next=%2Fme',{headers:{cookie:SESSION_COOKIE+'='+f.raw}}),f.config,f.query,async()=>true);
   assert.match(await account.text(),/Keep your existing account/);
   const {proof,html,response}=await f.stage();
   assert.match(html,/Historical &lt;owner&gt;/);assert.match(html,/Central &lt;reader&gt;/);assert.doesNotMatch(html,/private@fixture|native-session/);
@@ -52,8 +52,8 @@ test('the HTTP takeover flow keeps historical ownership, escapes account names, 
   assert.equal((await f.query('SELECT count(*)::int AS n FROM worlds_link_audit',[]))[0].n,1);
   assert.equal((await confirm()).status,409);
   const current=await worldsIdentity(new Request(f.origin+'/me',{headers:{cookie:SESSION_COOKIE+'='+f.raw}}),f.config,f.query);assert.equal(current.user?.id,f.id);
-  const both=await resolveProjectIdentity(new Request(f.origin+'/me',{headers:{cookie:SESSION_COOKIE+'='+f.raw+'; __Secure-neon-auth.session_token=native-fixture'}}),f.config,f.query,async()=>({user:{id:f.id,name:'Historical <owner>'},error:null}));assert.equal(both.user?.id,f.id);assert.equal(both.source,'legacy');
-  const already=await worldsRoute(new Request(f.origin+'/auth/worlds-en',{headers:{cookie:SESSION_COOKIE+'='+f.raw}}),f.config,f.query,{id:f.id,name:'Historical <owner>'});assert.match(await already.text(),/already linked to Worlds/);
+  const both=await resolveProjectIdentity(new Request(f.origin+'/me',{headers:{cookie:SESSION_COOKIE+'='+f.raw+'; __Secure-neon-auth.session_token=native-fixture'}}),f.config,f.query,async()=>{throw new Error('Native proof must stay out of app authentication');});assert.equal(both.user?.id,f.id);assert.equal(both.source,'worlds');
+  const already=await worldsRoute(new Request(f.origin+'/auth/worlds-en',{headers:{cookie:SESSION_COOKIE+'='+f.raw}}),f.config,f.query,async()=>{throw new Error('Linked profiles do not load a native proof');});assert.match(await already.text(),/Continue to Sprachwelten/);
   assert.deepEqual(await f.query('SELECT * FROM neon_auth."user" ORDER BY id',[]),before);assert.deepEqual(await f.query('SELECT * FROM content_entries',[]),contents);
   assert.equal((await f.query('SELECT count(*)::int AS n FROM app_admins',[]))[0].n,0);
  }finally{await f.db.close();}

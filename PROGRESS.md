@@ -1,5 +1,25 @@
 # Sprachwelten – Fortsetzungsstand, 27. November 2026
 
+## Worlds-Anmeldung als einziger Projektzugang, 3. Dezember 2026
+
+Im Zweig `fix/worlds-only-app-access` setzt der Zugriff auf persönliche
+Inhalte, Lernstände und Rollen eine aktive, zugeordnete Worlds-Sitzung
+voraus. Die bisherigen Zugangsdaten prüfen nach der Worlds-Anmeldung
+weiterhin die Übernahme eines Altprofils. Eine native Sitzung für diesen
+Nachweis gibt persönliche Projektdaten erst nach der bestätigten Zuordnung
+und nur über die Worlds-Sitzung frei. Die unveränderte Profil-ID erhält die
+Beziehungen zu Beiträgen, Vokabelheften und Lernständen. Die normale
+Sprachwelten-Anmeldung bleibt nur im separaten Betrieb ohne Worlds verfügbar.
+235 Tests, Typprüfung, Lint, Übersetzungsprüfung, Build und der Cloudflare-
+Trockenlauf bestanden. 20 gezielte Browserfälle in DE und EN bestanden mit
+Chromium bei 1280 px und WebKit bei 320 px.
+
+Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
+keine laufenden Altsitzungen oder gültigen Übergangseinträge. Unmittelbar vor
+der Veröffentlichung erneut prüfen und bei belegten laufenden Altsitzungen
+das Ende der Sitzung abwarten. Der Stand benötigt keine neue Migration.
+Die bisherige Produktionsversion dient nach Bestätigung als Rücknahmeziel.
+
 ## Unvollständiger Rücksprung von der Worlds-Anmeldung
 
 Ein direkter Aufruf des produktiven Callbacks ohne OAuth-Antwort lieferte

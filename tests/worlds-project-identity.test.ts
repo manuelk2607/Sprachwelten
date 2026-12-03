@@ -19,7 +19,7 @@ const env={WORLDS_PILOT_ENABLED:'true',WORLDS_PILOT_ORIGIN:origin,WORLDS_PILOT_D
  DATABASE_URL:'postgres://fixture:fixture@ep-qa.neon.tech/sprachspiel',NEON_AUTH_BASE_URL:'https://ep-qa.neonauth.eu.neon.tech/sprachspiel/auth',
  NEON_AUTH_COOKIE_SECRET:'synthetic-configuration-only-32-characters',WORLDS_CLIENT_ID:'fixture',WORLDS_ISSUER:issuer,WORLDS_RESOURCE:origin+'/api'};
 
-test('the shared project resolver preserves valid legacy identity, rejects provider failure, and distinguishes missing Worlds mapping',async()=>{
+test('the project resolver requires Worlds for access and keeps native identity for standalone mode',async()=>{
  const db=new PGlite();
  try{
   await db.exec('CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user"(id uuid PRIMARY KEY,name text NOT NULL,banned boolean,"banExpires" timestamptz);');
@@ -44,20 +44,24 @@ test('the shared project resolver preserves valid legacy identity, rejects provi
   const mapped=await resolveProjectIdentity(request(),config,query,legacy);
   assert.equal(requireProjectUser(mapped).id,localId);assert.equal(mapped.csrf,csrf);
   const other={id:crypto.randomUUID(),name:'Another active local account',email:'private@fixture.invalid',role:'admin',token:'private-fixture-session'};
-  const both=request('; __Secure-neon-auth.session_token=fixture');
-  const native=await resolveProjectIdentity(both,config,query,async()=>({user:other,error:null}));
+  const nativeCookie='__Secure-neon-auth.session_token=fixture';
+  const onlyNative=new Request(origin+'/api/me/entries',{headers:{cookie:nativeCookie}});
+  const observeNative=async()=>{legacyReads++;return {user:other,error:null};};
+  const proof=await resolveProjectIdentity(onlyNative,config,query,observeNative);
+  assert.equal(proof.source,'anonymous');assert.throws(()=>requireProjectUser(proof));
+  const both=request('; '+nativeCookie);
+  const active=await resolveProjectIdentity(both,config,query,observeNative);
+  assert.deepEqual(projectStatus(active),{user:{id:localId,name:'Original owner'},source:'worlds',csrf});
+  const outage=await resolveProjectIdentity(both,config,query,async()=>{throw new Error('proof provider unavailable');});
+  assert.equal(requireProjectUser(outage).id,localId);assert.equal(legacyReads,0);
+  const native=await resolveProjectIdentity(both,undefined,query,observeNative);
   assert.equal(native.source,'legacy');assert.deepEqual(requireProjectUser(native),other);
   assert.deepEqual(projectStatus(native),{user:{id:other.id,name:other.name},source:'legacy'},'Project status must not serialize native directory or session fields');
-  const stale=await resolveProjectIdentity(both,config,query,legacy);
-  assert.equal(stale.source,'worlds');assert.equal(stale.user?.id,localId,'An expired native cookie must not mask the valid mapped account');
-  assert.deepEqual(projectStatus(stale),{user:{id:localId,name:'Original owner'},source:'worlds',csrf});
-  const outage=await resolveProjectIdentity(both,config,query,async()=>({user:null,error:new Error('fixture outage')}));
-  assert.throws(()=>requireProjectUser(outage));assert.equal(outage.source,'legacy');
-  assert.throws(()=>projectStatus(outage),error=>(error as {status?:number}).status===503,'An outage must not be reported as a confirmed signed-out state');
-  assert.deepEqual(requireProjectUser(await resolveProjectIdentity(request(),undefined,query,async()=>({user:other,error:null}))),other);
+  const standaloneOutage=await resolveProjectIdentity(both,undefined,query,async()=>({user:null,error:new Error('fixture outage')}));
+  assert.throws(()=>projectStatus(standaloneOutage),error=>(error as {status?:number}).status===503);
   await assert.rejects(resolveProjectIdentity(new Request('https://other.test/api/me',{headers:{cookie:SESSION_COOKIE+'='+raw}}),config,query,legacy));
   await config.store.deleteSession(await hash(raw));
-  const expired=await resolveProjectIdentity(request(),config,query,legacy);
+  const expired=await resolveProjectIdentity(both,config,query,observeNative);
   assert.equal(expired.source,'worlds');assert.equal(expired.authenticated,false);assert.throws(()=>requireProjectUser(expired));
  }finally{await db.close();}
 });
@@ -92,6 +96,10 @@ test('actual account, contribution, ownership and admin guards use the mapped hi
    })),rowCount:result.affectedRows??result.rows.length});
   });
   const request=new Request(origin+'/api/me/entries',{headers:{cookie:SESSION_COOKIE+'='+raw}});
+  const nativeOnly={cookie:'__Secure-neon-auth.session_token=proof-only'};
+  const nativeStatus=await worldsStatus(new Request(origin+'/auth/status',{headers:nativeOnly}));
+  assert.deepEqual(await nativeStatus.json(),{user:null,source:'anonymous'});
+  await assert.rejects(account(new Request(request.url,{headers:nativeOnly})),error=>(error as {status?:number}).status===401);
   assert.equal((await worldsStatusPost(new Request(origin+'/auth/status',{method:'POST'}))).status,405);
   const status=await worldsStatus(new Request(origin+'/auth/status',{headers:{cookie:SESSION_COOKIE+'='+raw}}));
   assert.equal(status.status,200);assert.deepEqual(await status.json(),{user:{id,name:'Historical owner'},source:'worlds',csrf:(await config.store.getSession(await hash(raw)))!.csrf});assert.equal(status.headers.get('cache-control'),'no-store');

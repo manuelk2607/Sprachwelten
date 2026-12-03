@@ -9,8 +9,8 @@ import {entryInput} from '../../lib/content';
 const user={id:'10000000-0000-4000-8000-000000000001',name:'Existing Worlds author'};
 const entry={...entryInput.parse({kind:'word',phrase:'Unchanged original contribution',language:'de',literal:'Unchanged counterpart'}),
  id:'10000000-0000-4000-8000-000000000002',status:'community',authorName:'',createdAt:'2026-01-01T00:00:00Z',revision:0};
-async function fixture(page:Page,options:{nativeUser?:typeof user;source?:'legacy'|'worlds'}={}){
- const state:{active:boolean;outage:boolean;nativePosts:number;nativeReads:number;logout:boolean;source:'legacy'|'worlds'}={active:true,outage:false,nativePosts:0,nativeReads:0,logout:false,source:options.source??'worlds'};
+async function fixture(page:Page,options:{nativeUser?:typeof user;pending?:boolean}={}){
+ const state={active:true,outage:false,nativePosts:0,nativeReads:0,logout:false};
  await page.route('**/api/**',async route=>{
   const path=new URL(route.request().url()).pathname;
   if(path.startsWith('/api/auth/')){
@@ -19,8 +19,8 @@ async function fixture(page:Page,options:{nativeUser?:typeof user;source?:'legac
    if(path==='/api/auth/get-session'&&options.nativeUser)return route.fulfill({json:{session:{id:'cached-native-fixture',userId:options.nativeUser.id,expiresAt:'2099-01-01T00:00:00Z',token:'synthetic-browser-cache-only'},user:{...options.nativeUser,email:'cached@fixture.invalid',emailVerified:false,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'}}});
    return route.fulfill({json:null});
   }
-  if(path==='/api/me/entries')return route.fulfill({json:{entries:state.active?[entry]:[],more:false}});
-  if(path==='/api/admin/access')return route.fulfill({json:{isAdmin:state.active,unreadCount:1}});
+  if(path==='/api/me/entries')return route.fulfill({json:{entries:state.active&&!options.pending?[entry]:[],more:false}});
+  if(path==='/api/admin/access')return route.fulfill({json:{isAdmin:state.active&&!options.pending,unreadCount:1}});
   if(path==='/api/admin/entries')return route.fulfill({json:{entries:[{...entry,authorId:user.id}],more:false}});
   if(path==='/api/admin/reports')return route.fulfill({json:{reports:[]}});
   if(path==='/api/admin/bulk')return route.fulfill({json:{batches:[]}});
@@ -30,7 +30,7 @@ async function fixture(page:Page,options:{nativeUser?:typeof user;source?:'legac
   if(path==='/api/translations')return route.fulfill({json:{available:true}});
   return route.fulfill({json:{entries:[],regions:[],languages:[],more:false}});
  });
- await page.route('**/auth/status',route=>route.fulfill(state.outage?{status:503,json:{error:'Fixture outage'}}:{json:{user:state.active?user:null,source:state.source,csrf:state.active&&state.source==='worlds'?'synthetic-csrf-only-at-least-32-characters':undefined}}));
+ await page.route('**/auth/status',route=>route.fulfill(state.outage?{status:503,json:{error:'Fixture outage'}}:{json:{user:state.active&&!options.pending?user:null,source:state.active?'worlds':'anonymous',csrf:state.active?'synthetic-csrf-only-at-least-32-characters':undefined}}));
  await page.route('**/auth/logout?*',route=>{
   expect(route.request().method()).toBe('POST');
   expect(new URLSearchParams(route.request().postData()??'').get('csrf')).toBe('synthetic-csrf-only-at-least-32-characters');
@@ -92,18 +92,17 @@ test('a stale native browser identity cannot mask the server-selected Worlds acc
  expect(state.nativePosts).toBe(0);expect(state.nativeReads).toBe(0);
 });
 
-test('the server-selected existing managed account remains visible even while the browser SDK reports no session',async({page})=>{
+test('a pending Worlds identity can review the migration but a native proof cannot expose the private profile',async({page})=>{
  await page.clock.install();
- const state=await fixture(page,{source:'legacy'});
- await page.goto('/profile');await expect(page.getByText(user.name,{exact:true})).toBeVisible();
- await expect(page.getByRole('link',{name:'Worlds-Konto',exact:true})).toBeVisible();
+ const state=await fixture(page,{pending:true,nativeUser:user});
+ await page.goto('/profile');await expect(page.getByText(user.name,{exact:true})).toHaveCount(0);
+ await expect(page.locator('a.login-button')).toHaveAttribute('href',/\/auth\/worlds\?/);
  await expect(page.locator('.header form[action^="/auth/logout"]')).toHaveCount(0);
- await expect(page.locator('.header button[aria-label="Abmelden"]')).toBeVisible();
- await page.goto('/me');await expect(page.getByText(entry.phrase,{exact:true})).toBeVisible();
+ await page.goto('/me');await expect(page.getByText(entry.phrase,{exact:true})).toHaveCount(0);
  state.active=false;await page.clock.fastForward(60_001);
- await expect(page.getByText(entry.phrase,{exact:true})).toHaveCount(0);
+ await expect(page.locator('a.login-button')).toHaveAttribute('href',/\/auth\/start\?/);
  await expect(page.locator('.header .admin-link')).toHaveCount(0);
- expect(state.nativePosts).toBe(0);
+ expect(state.nativeReads).toBe(0);expect(state.nativePosts).toBe(0);
 });
 
 test('a guest in an invited room starts Worlds sign-in with that exact room as the return target',async({page})=>{

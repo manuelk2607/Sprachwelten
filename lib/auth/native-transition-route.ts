@@ -39,7 +39,17 @@ export async function nativeTransitionRoute(
       },
     );
   if (new URL(request.url).origin !== config.origin) return denied(421);
-  if (path === "get-session" && request.method === "GET") {
+  const sessionRead = path === "get-session" && request.method === "GET";
+  if (!sessionRead) {
+    if (request.method !== "POST" || !sameOrigin(request, config.origin))
+      return denied();
+    if (path === "sign-out") return forward(request);
+    if (!migrationPaths.has(path)) return denied();
+  }
+  const current = await session(request, config);
+  if (!current?.email || (await mappedProjectAccount(current, query)))
+    return denied();
+  if (sessionRead) {
     const url = new URL(request.url);
     url.searchParams.set("disableCookieCache", "true");
     url.searchParams.set("disableRefresh", "true");
@@ -58,17 +68,6 @@ export async function nativeTransitionRoute(
     );
     return forward(new Request(url, { method: "GET", headers }));
   }
-  if (request.method !== "POST" || !sameOrigin(request, config.origin))
-    return denied();
-  if (path === "sign-out") return forward(request);
-  if (!migrationPaths.has(path)) return denied();
-  const current = await session(request, config);
-  if (
-    !current ||
-    !current.email ||
-    (await mappedProjectAccount(current, query))
-  )
-    return denied();
   const response = await forward(request);
   if (path !== "sign-in/email" || !response.ok) return response;
   let id: unknown;

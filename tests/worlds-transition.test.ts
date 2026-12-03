@@ -532,11 +532,13 @@ test("provider observation and retained grants jointly control identity; new or 
     const read = () =>
       managedTransitionIdentity(f.request(), settings, f.query);
     assert.equal((await read()).user?.id, f.id);
+    assert.equal((await transitionUser(f.dto(), f.query, undefined, true))?.id, f.id);
     await f.query(
       "INSERT INTO worlds_identity_links(issuer,subject,local_user_id) VALUES($1,$2,$3)",
       [issuer, f.sub, f.id],
     );
     assert.equal((await read()).user?.id, f.id);
+    assert.equal(await transitionUser(f.dto(), f.query, undefined, true), null);
     sid = "new-unretained";
     const fresh = await resolveProjectIdentity(
       f.request(),
@@ -559,8 +561,9 @@ test("provider observation and retained grants jointly control identity; new or 
       f.query,
       read,
     );
-    assert.ok(unavailable.error);
-    assert.equal(unavailable.user, null);
+    assert.equal(unavailable.error, null);
+    assert.equal(unavailable.user?.id, f.id);
+    assert.ok((await read()).error);
     const previous = reads;
     const ambiguous = await managedTransitionIdentity(
       f.request(
@@ -760,6 +763,7 @@ test("native SDK endpoints permit only an unmapped central owner proof and own s
     ])
       assert.equal((await route(path)).status, 403);
     assert.equal((await route("sign-in/email", "")).status, 403);
+    assert.equal((await route("get-session", "__Secure-neon-auth.session_token=own", "GET")).status, 403);
     assert.equal(calls, 0);
     assert.equal((await route("sign-in/email")).status, 200);
     assert.equal(calls, 1);
@@ -768,7 +772,7 @@ test("native SDK endpoints permit only an unmapped central owner proof and own s
     headers.set("authorization", "Bearer FOREIGN");
     headers.set(
       "cookie",
-      "__Secure-neon-auth.session_token=own; __Secure-neon-auth.local.session_data=stale; __Host-worlds-session=other",
+      "__Secure-neon-auth.session_token=own; __Secure-neon-auth.local.session_data=stale; " + SESSION_COOKIE + "=" + f.raw,
     );
     const got = await nativeTransitionRoute(
       new Request(origin + "/api/auth/get-session?disableRefresh=false", {
@@ -804,6 +808,7 @@ test("native SDK endpoints permit only an unmapped central owner proof and own s
       "reset-password",
     ])
       assert.equal((await route(path)).status, 403);
+    assert.equal((await route("get-session", undefined, "GET")).status, 403);
     assert.equal(calls, count);
     assert.equal((await route("sign-out")).status, 200);
     const foreign = new Request(origin + "/api/auth/sign-out", {

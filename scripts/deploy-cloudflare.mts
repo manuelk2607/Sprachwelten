@@ -51,6 +51,18 @@ delete config.route;
 delete config.dispatch_namespaces;
 const configPath = path.join(directory, "wrangler.direct.json");
 writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+const preflight = spawnSync(process.execPath, ["scripts/test-production-worker.mts", configPath], {
+  cwd: root,
+  stdio: "inherit",
+  timeout: 45_000,
+  env: {
+    ...process.env,
+    CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false",
+    CLOUDFLARE_INCLUDE_PROCESS_ENV: "false",
+  },
+});
+if (preflight.error) throw preflight.error;
+if (preflight.status !== 0) throw new Error("Sprachwelten Worker route checks failed before upload.");
 const result = spawnSync(process.execPath, [
   "node_modules/wrangler/bin/wrangler.js",
   "deploy",

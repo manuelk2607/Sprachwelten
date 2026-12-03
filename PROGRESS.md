@@ -21,8 +21,20 @@ Lint, Typprüfung, Build und der Cloudflare-Trockenlauf erneut.
 Der [GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47006982229)
 für `92aaf09` bestand einschließlich Audit, Worker-Paketprüfungen, 156
 allgemeinen und 48 Worlds-Browserfällen. Die neue befristete Cloudflare-
-Anmeldung wurde bestätigt. Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1)
-wartet auf die vom Betreiber gewünschte Veröffentlichung im eigenen Terminal.
+Anmeldung wurde bestätigt. Beim anschließenden Upload lieferte Version
+`5be5a511-6332-478d-badb-fc47c7cc72ac` für Lernseiten und Anmelderouten HTTP
+404. Rücknahme auf `98dcddf7-a0dc-4001-92de-7dd9207f658e` zu 100 Prozent.
+Beide Lern- und Kontoseiten, der PKCE-Start und der Abmeldeempfänger sind
+danach live bestätigt. Keine Datenbankänderung bei der Rücknahme.
+
+Der Release startet den fertig gebauten Worker vor dem Upload lokal mit
+synthetischen Bindungen. Er prüft beide Lernseiten, Worlds-Routen und den
+gesperrten direkten Altlogin. Der alte lokale Build mit doppelten
+Artefaktdateien bestand die Routenprüfung nicht. Ein frischer Build bestand
+den Produktions-Trockenlauf, ebenso 235 Tests, Typprüfung und Lint.
+Die genaue Ursache der veröffentlichten 404 ist noch nicht belegt.
+Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1) bleibt zur
+erneuten Veröffentlichung im eigenen Terminal offen.
 
 Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
 keine laufenden Altsitzungen oder gültigen Übergangseinträge, erneut bestätigt

@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { neon } from "@neondatabase/serverless";
 import { readLimitBindings } from "../lib/read-guard.ts";
 import { isWorldsProductionTarget, worldsProductionVariables } from "../lib/worlds-production.ts";
+import { checkLiveRelease } from "./check-live-release.mts";
 
 const dryRun = process.argv.includes("--dry-run");
 const accountId = "ec3c070d8e4f88d2fc533d7d797f2daa";
@@ -63,8 +64,30 @@ const preflight = spawnSync(process.execPath, ["scripts/test-production-worker.m
 });
 if (preflight.error) throw preflight.error;
 if (preflight.status !== 0) throw new Error("Sprachwelten Worker route checks failed before upload.");
+
+const wrangler = "node_modules/wrangler/bin/wrangler.js";
+let previousVersion: string | undefined;
+if (!dryRun) {
+  const history = spawnSync(process.execPath, [wrangler, "deployments", "list", "--config", configPath, "--json"], {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+    timeout: 30_000,
+  });
+  if (history.error) throw history.error;
+  if (history.status !== 0) throw new Error("Could not record the current Sprachwelten deployment before upload.");
+  const deployments = JSON.parse(history.stdout) as {
+    created_on: string;
+    versions: { percentage: number; version_id: string }[];
+  }[];
+  const latest = deployments.sort((a, b) => Date.parse(b.created_on) - Date.parse(a.created_on))[0];
+  previousVersion = latest?.versions.length === 1 && latest.versions[0].percentage === 100
+    ? latest.versions[0].version_id : undefined;
+  console.log("Previous Sprachwelten deployment:", latest?.versions ?? []);
+}
+
 const result = spawnSync(process.execPath, [
-  "node_modules/wrangler/bin/wrangler.js",
+  wrangler,
   "deploy",
   "--config",
   configPath,
@@ -73,3 +96,12 @@ const result = spawnSync(process.execPath, [
 ], { cwd: root, stdio: "inherit" });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
+if (!dryRun && result.status === 0) {
+  try {
+    await checkLiveRelease();
+    console.log("Live production checks passed for DE/EN learning, Worlds sign-in and cross-project sign-out.");
+  } catch (error) {
+    if (previousVersion) console.error(`Restore the previous Sprachwelten version if needed: ${previousVersion}`);
+    throw error;
+  }
+}

@@ -149,7 +149,7 @@ npx wrangler login
 npm run deploy:cloudflare
 ```
 
-Das TypeScript-Skript verwendet den erzeugten Worker-Build, aktiviert `workers.dev` für den Worker `sprachwelten` und übernimmt `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` aus `.env.local` als Cloudflare-Secrets. Der direkte Datenbankzugang für Migrationen wird nicht hochgeladen. Die temporäre Secret-Datei wird nach dem Aufruf entfernt. Bestehende Dashboard-Variablen und Secrets bleiben erhalten. Bei mehreren Konten `CLOUDFLARE_ACCOUNT_ID` setzen. Die neue Origin muss vor einem Anmeldetest in Neon Auth als vertrauenswürdige Domain eingetragen werden. Die Datenbank bleibt dieselbe, es werden keine Inhalte in ein neues Projekt kopiert.
+Das TypeScript-Skript verwendet den erzeugten Worker-Build für `sprachwelten` auf `workers.dev`. Es prüft die Produktionsdatenbank und den Anmeldedienst anhand von `DATABASE_URL` und `NEON_AUTH_BASE_URL` aus der Terminal-Umgebung oder `.env.local`. Bestehende Dashboard-Variablen und Secrets bleiben erhalten. Das Skript prüft den gebauten Worker vor dem Upload, erfasst die aktuelle Version für eine mögliche Rücknahme und prüft nach dem Upload die öffentlichen Lern- und Anmelderouten. Mit `npm run deploy:cloudflare -- --dry-run` lässt sich das Paket lokal ohne Upload prüfen.
 
 Das `AI`-Binding und das `AUDIO`-Binding für den bestehenden R2-Bucket werden ebenfalls eingerichtet. Es benötigt kein zusätzliches Secret. Schlüssel und Datenbankzugänge nicht in Git oder im Chat speichern.
 

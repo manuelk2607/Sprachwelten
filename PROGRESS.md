@@ -54,6 +54,8 @@ Drei gezielte Tests, Typprüfung und Lint bestanden. Ein frischer Build
 bestand den Trockenlauf mit deaktivierter Dateiüberwachung. Der vorhandene
 lokale Build mit nummerierten Kopien blieb im Prüfschritt hängen. Vor
 einem erneuten Build den bisherigen Ausgabeordner `dist` beiseiteschieben.
+[GitHub](https://github.com/manuelk2607/Sprachwelten/actions/runs/47129860409)
+bestätigt `04d15c3` einschließlich beider Paketprüfungen und 204 Browserfällen.
 Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1) bleibt zur
 erneuten Veröffentlichung im eigenen Terminal offen.
 

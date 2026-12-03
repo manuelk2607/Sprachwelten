@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { neon } from "@neondatabase/serverless";
 import { readLimitBindings } from "../lib/read-guard.ts";
 import { isWorldsProductionTarget, worldsProductionVariables } from "../lib/worlds-production.ts";
+import { assertWorldsCutoverReady } from "./check-worlds-cutover.mts";
 import { checkLiveRelease } from "./check-live-release.mts";
 
 const dryRun = process.argv.includes("--dry-run");
@@ -16,8 +17,10 @@ if (!dryRun) {
   if (!isWorldsProductionTarget({ ...process.env, ...worldsProductionVariables })) {
     throw new Error("Worlds requires the exact Sprachwelten production database and its native Auth endpoint.");
   }
-  const sql = neon(process.env.DATABASE_URL!);
-  const [ready] = await sql`SELECT
+}
+const productionSql = dryRun ? null : neon(process.env.DATABASE_URL!);
+if (productionSql) {
+  const [ready] = await productionSql`SELECT
     to_regclass('public.worlds_auth_sessions') IS NOT NULL
     AND to_regclass('public.worlds_project_accounts') IS NOT NULL
     AND to_regclass('public.worlds_legacy_sessions') IS NOT NULL
@@ -70,7 +73,7 @@ if (preflight.status !== 0) throw new Error("Sprachwelten Worker route checks fa
 
 const wrangler = "node_modules/wrangler/bin/wrangler.js";
 let previousVersion: string | undefined;
-if (!dryRun) {
+if (productionSql) {
   const history = spawnSync(process.execPath, [wrangler, "deployments", "list", "--config", configPath, "--json"], {
     cwd: root,
     encoding: "utf8",
@@ -87,6 +90,7 @@ if (!dryRun) {
   previousVersion = latest?.versions.length === 1 && latest.versions[0].percentage === 100
     ? latest.versions[0].version_id : undefined;
   console.log("Previous Sprachwelten deployment:", latest?.versions ?? []);
+  await assertWorldsCutoverReady(statement => productionSql.query(statement));
 }
 
 const result = spawnSync(process.execPath, [

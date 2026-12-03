@@ -142,7 +142,9 @@ Neue Quizbeiträge speichern Sprachcodes, `region_id` beziehungsweise `context_i
 ## Direkt im eigenen Cloudflare-Konto veröffentlichen
 
 Für einen frischen Build den bisherigen Ausgabeordner `dist` aus dem
-Projektordner verschieben, falls er vorhanden ist.
+Projektordner verschieben, falls er vorhanden ist. Wenn nummerierte Kopien
+erneut entstehen, das Release aus einem frischen, nicht synchronisierten
+Ordner mit dem gewünschten Git-Stand bauen und dort veröffentlichen.
 
 ```sh
 npm run typecheck
@@ -152,7 +154,7 @@ npx wrangler login
 npm run deploy:cloudflare
 ```
 
-Das TypeScript-Skript verwendet den erzeugten Worker-Build für `sprachwelten` auf `workers.dev`. Es prüft die Produktionsdatenbank und den Anmeldedienst anhand von `DATABASE_URL` und `NEON_AUTH_BASE_URL` aus der Terminal-Umgebung oder `.env.local`. Bestehende Dashboard-Variablen und Secrets bleiben erhalten. Das Skript prüft den gebauten Worker vor dem Upload, erfasst die aktuelle Version für eine mögliche Rücknahme und prüft nach dem Upload die öffentlichen Lern- und Anmelderouten. Mit `npm run deploy:cloudflare -- --dry-run` lässt sich das Paket lokal ohne Upload prüfen.
+Das TypeScript-Skript verwendet den erzeugten Worker-Build für `sprachwelten` auf `workers.dev`. Es prüft die Produktionsdatenbank und den Anmeldedienst anhand von `DATABASE_URL` und `NEON_AUTH_BASE_URL` aus der Terminal-Umgebung oder `.env.local`. Bestehende Dashboard-Variablen und Secrets bleiben erhalten. Das Skript prüft den gebauten Worker vor dem Upload, erfasst die aktuelle Version für eine mögliche Rücknahme und prüft nach dem Upload die öffentlichen Lern- und Anmelderouten. Die erste Umstellung auf ausschließlichen Worlds-Zugang wartet auf das Ende noch gültiger Altsitzungen. Mit `npm run deploy:cloudflare -- --dry-run` lässt sich das Paket lokal ohne Upload prüfen.
 
 Das `AI`-Binding und das `AUDIO`-Binding für den bestehenden R2-Bucket werden ebenfalls eingerichtet. Es benötigt kein zusätzliches Secret. Schlüssel und Datenbankzugänge nicht in Git oder im Chat speichern.
 

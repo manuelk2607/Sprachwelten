@@ -61,9 +61,13 @@ erneuten Veröffentlichung im eigenen Terminal offen.
 
 Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
 keine laufenden Altsitzungen oder gültigen Übergangseinträge, erneut bestätigt
-am 03.12. nach der erneuten Cloudflare-Anmeldung. Unmittelbar vor
-der Veröffentlichung erneut prüfen und bei belegten laufenden Altsitzungen
-das Ende der Sitzung abwarten. Der Stand benötigt keine neue Migration.
+am 03.12. Das Deploy-Skript liest diese Sitzungszahlen unmittelbar vor
+der ersten Worlds-only-Veröffentlichung und stoppt bei laufenden Altsitzungen
+oder gültigen Übergangseinträgen. Die Abfrage auf der Produktionsdatenbank
+und drei gezielte Tests bestanden. Spätere Uploads im bereits aktiven
+Worlds-only-Modus benötigen diese Abfrage nicht. Der Stand benötigt keine
+neue Migration. Nummerierte Kopien entstanden erneut im lokalen Build-Ordner.
+Ein Build in einem frischen temporären Ordner bleibt davon getrennt.
 Die zu 100 Prozent laufende Version `98dcddf7-a0dc-4001-92de-7dd9207f658e`
 ist als Rücknahmeziel bestätigt.
 

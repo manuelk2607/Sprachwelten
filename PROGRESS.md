@@ -18,6 +18,11 @@ in vier indirekten Abhängigkeiten. Der Korrekturcommit aktualisiert
 `cross-spawn` auf 7.1.2, `minimatch` auf 11.0.8, `terser` auf 5.51.4 und `ws`
 auf 8.23.0. Nach `npm ci` bestanden der vollständige Audit ohne Ausnahmen,
 Lint, Typprüfung, Build und der Cloudflare-Trockenlauf erneut.
+Der [GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47006982229)
+für `92aaf09` bestand einschließlich Audit, Worker-Paketprüfungen, 156
+allgemeinen und 48 Worlds-Browserfällen. Die Cloudflare-Anmeldung ist
+abgelaufen. Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1)
+ist produktiv noch nicht veröffentlicht.
 
 Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
 keine laufenden Altsitzungen oder gültigen Übergangseinträge. Unmittelbar vor

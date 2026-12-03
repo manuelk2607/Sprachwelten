@@ -141,6 +141,9 @@ Neue Quizbeiträge speichern Sprachcodes, `region_id` beziehungsweise `context_i
 
 ## Direkt im eigenen Cloudflare-Konto veröffentlichen
 
+Für einen frischen Build den bisherigen Ausgabeordner `dist` aus dem
+Projektordner verschieben, falls er vorhanden ist.
+
 ```sh
 npm run typecheck
 npm test

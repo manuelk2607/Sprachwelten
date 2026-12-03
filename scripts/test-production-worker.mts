@@ -27,6 +27,7 @@ const worker = await unstable_startWorker({
   dev: {
     remote: false,
     persist: false,
+    watch: false,
     origin: { hostname: new URL(worldsProductionOrigin).hostname, secure: true },
     server: { hostname: "127.0.0.1", port: 0 },
     inspector: { port: 0 },
@@ -65,6 +66,10 @@ try {
   });
   assert.equal((await localSignIn.json() as { code?: string }).code, "WORLDS_SIGN_IN_REQUIRED");
   assert.deepEqual(localSignIn.headers.getSetCookie(), []);
+  const nativeSession = await check("/api/auth/get-session", 403);
+  assert.equal((await nativeSession.json() as { code?: string }).code, "WORLDS_SIGN_IN_REQUIRED");
+  assert.equal(nativeSession.headers.get("cache-control"), "no-store");
+  assert.deepEqual(nativeSession.headers.getSetCookie(), []);
   console.log("Built production Worker passed DE/EN learning routes, Worlds routing and the native login gate.");
 } finally {
   await worker.dispose();

@@ -62,6 +62,9 @@ const preflight = spawnSync(process.execPath, ["scripts/test-production-worker.m
     CLOUDFLARE_INCLUDE_PROCESS_ENV: "false",
   },
 });
+if (preflight.error && "code" in preflight.error && preflight.error.code === "ETIMEDOUT") {
+  throw new Error("Sprachwelten Worker route checks timed out. Move dist aside, run npm run build, then retry.", { cause: preflight.error });
+}
 if (preflight.error) throw preflight.error;
 if (preflight.status !== 0) throw new Error("Sprachwelten Worker route checks failed before upload.");
 

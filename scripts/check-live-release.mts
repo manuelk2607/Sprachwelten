@@ -57,6 +57,10 @@ export async function checkLiveRelease(
     });
     assert.ok((await native.json() as { code?: string }).code === "WORLDS_SIGN_IN_REQUIRED", "Direct native login is still available");
     assert.equal(native.headers.getSetCookie().length, 0, "Direct native login issued a session cookie");
+    const nativeSession = await check("/api/auth/get-session", 403);
+    assert.equal((await nativeSession.json() as { code?: string }).code, "WORLDS_SIGN_IN_REQUIRED");
+    assert.equal(nativeSession.headers.get("cache-control"), "no-store");
+    assert.deepEqual(nativeSession.headers.getSetCookie(), []);
   }
 
   let pending = [

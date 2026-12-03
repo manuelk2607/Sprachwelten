@@ -46,6 +46,14 @@ Live-Prüfung steht für die noch ausstehende Veröffentlichung aus. Der
 [GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47127070532)
 für `b50435c` bestand inklusive Audit, Build, beiden Paketprüfungen, 156
 allgemeiner und 48 Worlds-Browserfälle.
+Der zusätzliche anonyme Abruf von `/api/auth/get-session` unterscheidet
+jetzt auch einen erreichbaren älteren Worker von der Worlds-Umstellung.
+Er erwartet HTTP 403 ohne Cookie. Die weiterhin aktive Rücknahmeversion
+antwortet mit HTTP 200 und wird korrekt als früherer Stand erkannt.
+Drei gezielte Tests, Typprüfung und Lint bestanden. Ein frischer Build
+bestand den Trockenlauf mit deaktivierter Dateiüberwachung. Der vorhandene
+lokale Build mit nummerierten Kopien blieb im Prüfschritt hängen. Vor
+einem erneuten Build den bisherigen Ausgabeordner `dist` beiseiteschieben.
 Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1) bleibt zur
 erneuten Veröffentlichung im eigenen Terminal offen.
 

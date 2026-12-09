@@ -1,5 +1,12 @@
 # Sprachwelten – Fortsetzungsstand, 27. November 2026
 
+Am 09.12. bestand der aus `e19b275` neu erstellte Mac-Build außerhalb von
+Documents den direkten Worker-Trockenlauf. Beide GitHub-Prüfungen für den
+Commit sind grün. Produktiv antwortet der bisherige Sitzungsendpunkt
+weiterhin mit HTTP 200. Der alte temporäre Build und die dazugehörige
+Cloudflare-Anmeldung sind nicht mehr vorhanden. Der Terminalablauf in
+`README.md` erstellt das geprüfte Paket und die Anmeldung bei Bedarf neu.
+
 ## Worlds-Anmeldung als einziger Projektzugang, 3. Dezember 2026
 
 Im Zweig `fix/worlds-only-app-access` setzt der Zugriff auf persönliche

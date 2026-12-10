@@ -12,6 +12,14 @@ import { Header } from "./header";
 import { AuthDialog } from "./auth-dialog";
 import { ContributeDialog } from "./contribute-dialog";
 import { Search } from "lucide-react";
+
+const contributionAreas = {
+  all: "Alle Beiträge",
+  play: "Spielbeiträge",
+  learn: "Lernbeiträge",
+} as const;
+type ContributionArea = keyof typeof contributionAreas;
+
 export function MyContributions() {
   const { t } = useI18n(),
     session = useAuthSession(),
@@ -26,7 +34,7 @@ export function MyContributions() {
     [offset, setOffset] = useState(0),
     [refresh, setRefresh] = useState(0),
     [editing, setEditing] = useKeyedState<Entry | null>(userId ?? "", null);
-  const [area,setArea]=useState<'play'|'learn'>('play');
+  const [area,setArea]=useState<ContributionArea>('all');
   const loginReturn=area==='learn'?'/me?area=learn':'/me';
   useEffect(()=>{if(new URLSearchParams(window.location.search).get('area')==='learn'){
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the explicitly linked contribution area.
@@ -35,7 +43,7 @@ export function MyContributions() {
   const [query, setQuery] = useState(""),
     [search, setSearch] = useState("");
   const [error, setError] = useKeyedState(
-    JSON.stringify([userId, search, offset, refresh]),
+    JSON.stringify([userId, search, offset, area, refresh]),
     "",
   );
   useEffect(() => {
@@ -133,7 +141,22 @@ export function MyContributions() {
         )}
         {user && tab === "entries" && (
           <div className="own-entry-search">
-            <div className="learning-actions" role="group" aria-label={t('Beitragsbereich')}>{(['play','learn'] as const).map(value=><button className={'button '+(value===area?'dark':'outline')} key={value} aria-pressed={value===area} onClick={()=>{setArea(value);setOffset(0);setEditing(null);}}>{t(value==='play'?'Spielbeiträge':'Lernbeiträge')}</button>)}</div>
+            <div className="learning-actions" role="group" aria-label={t('Beitragsbereich')}>
+              {(["all", "play", "learn"] as const).map((value) => (
+                <button
+                  className={"button " + (value === area ? "dark" : "outline")}
+                  key={value}
+                  aria-pressed={value === area}
+                  onClick={() => {
+                    setArea(value);
+                    setOffset(0);
+                    setEditing(null);
+                  }}
+                >
+                  {t(contributionAreas[value])}
+                </button>
+              ))}
+            </div>
             <label htmlFor="own-entry-query">
               {t("Eigene Beiträge durchsuchen")}
             </label>

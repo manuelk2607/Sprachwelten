@@ -12,14 +12,16 @@ const entry={...entryInput.parse({kind:'word',phrase:'Unchanged original contrib
 async function fixture(page:Page,options:{nativeUser?:typeof user;pending?:boolean}={}){
  const state={active:true,outage:false,nativePosts:0,nativeReads:0,logout:false};
  await page.route('**/api/**',async route=>{
-  const path=new URL(route.request().url()).pathname;
+  const {pathname:path,searchParams}=new URL(route.request().url());
   if(path.startsWith('/api/auth/')){
    if(route.request().method()!=='GET')state.nativePosts++;
    else state.nativeReads++;
    if(path==='/api/auth/get-session'&&options.nativeUser)return route.fulfill({json:{session:{id:'cached-native-fixture',userId:options.nativeUser.id,expiresAt:'2099-01-01T00:00:00Z',token:'synthetic-browser-cache-only'},user:{...options.nativeUser,email:'cached@fixture.invalid',emailVerified:false,createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'}}});
    return route.fulfill({json:null});
   }
-  if(path==='/api/me/entries')return route.fulfill({json:{entries:state.active&&!options.pending?[entry]:[],more:false}});
+  if(path==='/api/me/entries')return route.fulfill({json:{entries:state.active&&!options.pending&&searchParams.get('area')!=='learn'?[entry]:[],more:false}});
+  if(path==='/api/learning/notebooks')return route.fulfill({json:{notebooks:[]}});
+  if(path==='/api/learning/vocabulary')return route.fulfill({json:{cards:[],more:false,topics:[],levels:[]}});
   if(path==='/api/admin/access')return route.fulfill({json:{isAdmin:state.active&&!options.pending,unreadCount:1}});
   if(path==='/api/admin/entries')return route.fulfill({json:{entries:[{...entry,authorId:user.id}],more:false}});
   if(path==='/api/admin/reports')return route.fulfill({json:{reports:[]}});
@@ -42,13 +44,21 @@ async function fixture(page:Page,options:{nativeUser?:typeof user;pending?:boole
 
 test('mapped Worlds identity unlocks its own contribution UI and project role UI, delegates profile settings and uses project logout',async({page},info)=>{
  const state=await fixture(page);
- await page.goto('/me');
+ await page.goto('/lernen');
+ await page.getByRole('link',{name:'Meine Beiträge',exact:true}).click();
+ await expect(page).toHaveURL(/\/me$/);
+ await expect(page.getByRole('button',{name:'Alle Beiträge',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(page.getByText(entry.phrase,{exact:true})).toBeVisible();
  await expect(page.locator('.header .admin-link')).toBeVisible();
  await expect(page.locator('.account-verification')).toHaveCount(0);
  await expect(page.locator('.header form[action^="/auth/logout"]')).toBeVisible();
  await expect(page.locator('a.login-button')).toHaveCount(0);
  await page.getByRole('button',{name:'EN',exact:true}).click();
+ await expect(page.getByRole('button',{name:'All contributions',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByText(entry.phrase,{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Learning contributions',exact:true}).click();
+ await expect(page.getByText('No results.',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Game contributions',exact:true}).click();
  await expect(page.getByText(entry.phrase,{exact:true})).toBeVisible();
  await page.locator('.profile-link').click();
  const settings=page.getByRole('link',{name:'Manage account in Worlds Hub',exact:true});

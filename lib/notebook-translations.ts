@@ -184,6 +184,7 @@ export const notebookTranslations: Record<string, string> = {
   "Übersetzung in der gewählten Sprache":
     "Translation in the selected language",
   Beitragsbereich: "Contribution area",
+  "Alle Beiträge": "All contributions",
   Spielbeiträge: "Game contributions",
   Lernbeiträge: "Learning contributions",
   "Bitte Lernbeiträge über das Lernformular einreichen.":

@@ -16,6 +16,14 @@ Der Neon-Wiederherstellungspunkt ist `2026-12-10T22:13:27.628205Z`
 bestanden aus einem frischen Ordner außerhalb von Documents.
 [GitHub-Prüfung](https://github.com/manuelk2607/Sprachwelten/actions/runs/47215620543)
 
+Der persönliche Browsertest bestätigte den Worlds-Rücksprung. „Meine
+Beiträge“ öffnete von der Lernseite aus jedoch nur den Lernbereich. Am
+verknüpften Altprofil hängen 80 Beitragszeilen, davon 79 sichtbar und eine
+bereits gelöscht. Alle sichtbaren Beiträge gehören zum Spielbereich. Die
+Übersicht öffnet jetzt aus allen Menüs mit „Alle Beiträge“. Die beiden
+Bereichsfilter und der Direktlink zum Lernbereich bleiben verfügbar. Der
+Abfragefilter verwendet weiterhin die angemeldete Profil-ID.
+
 Der anschließende Lauf auf `main` meldete `minimatch` 11.0.8 im
 ESLint-Abhängigkeitsbaum. Die Entwicklungsabhängigkeit verwendet jetzt den
 Herstellerpatch 11.0.10. Die isolierte Auth-Prüfung hatte für einen Abruf

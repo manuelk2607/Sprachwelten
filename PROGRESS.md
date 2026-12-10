@@ -1,7 +1,20 @@
 # Sprachwelten – Fortschritt
 
-Seit 10.12.2026 um 22:14 UTC läuft `e19b275` als Worker
-`eebdf8d6-5cca-4dac-8f38-b727058bb9fa` zu 100 Prozent. Reguläre Anmeldungen
+Der Beitragshotfix `6db0023` läuft als Worker
+`abb81556-40b5-4980-8bb1-fb1e4ea786ae`. Lokal bestanden 241 Tests,
+Typprüfung, Lint, Übersetzungsprüfung, Build und der Worker-Trockenlauf.
+Chromium und WebKit prüften den Weg von Lernen zu „Meine Beiträge“, die
+Filter sowie beide Sprachen bei 320 und 1280 Pixeln. Die Live-Prüfung
+bestätigte den ausgelieferten Browsercode und HTTP 401 mit `no-store`
+für anonyme Zugriffe auf die privaten Beiträge. Die vorherige Version
+`eebdf8d6-5cca-4dac-8f38-b727058bb9fa` bleibt der Rücknahmepunkt.
+Der Inhaber des verknüpften Altprofils bestätigte die sichtbaren bisherigen
+Beiträge nach der Worlds-Anmeldung im Produktivbrowser.
+[GitHub-Checks](https://github.com/manuelk2607/Sprachwelten/actions/runs/48662030040) ·
+[Isolierte Auth- und HTTP-Integration](https://github.com/manuelk2607/Sprachwelten/actions/runs/48662029981)
+
+Am 10.12.2026 um 22:14 UTC ging `e19b275` als Worker
+`eebdf8d6-5cca-4dac-8f38-b727058bb9fa` live. Reguläre Anmeldungen
 führen über Worlds Hub. Beide Lern- und Kontoseiten, der PKCE-Anmeldestart
 und der Abmeldeempfänger sind produktiv geprüft. Die direkten alten Login-
 und Sitzungsendpunkte liefern HTTP 403 ohne Sitzungscookie. Der erste

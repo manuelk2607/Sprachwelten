@@ -345,10 +345,22 @@ async function verifyWorldsMapping(userId: string) {
       beforeRejected,
       "Rejected native target must remove exactly its newly issued session",
     );
+    const nativeOnly = await nativeTransitionRoute(
+      new Request(origin + "/api/auth/get-session", {
+        headers: { cookie: rawOwn },
+      }),
+      "get-session",
+      config,
+      query,
+      async () => assert.fail("Native session reads require a Worlds session"),
+    );
+    assert.equal(nativeOnly.status, 403);
+    assert.equal(nativeOnly.headers.has("set-cookie"), false);
+
     const observed = await nativeTransitionRoute(
       new Request(origin + "/api/auth/get-session?disableRefresh=false", {
         headers: {
-          cookie: rawOwn + "; __Secure-neon-auth.local.session_data=stale",
+          cookie: `${SESSION_COOKIE}=${deniedBff}; ${rawOwn}; __Secure-neon-auth.local.session_data=stale`,
         },
       }),
       "get-session",

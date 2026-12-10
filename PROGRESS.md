@@ -16,6 +16,15 @@ Der Neon-Wiederherstellungspunkt ist `2026-12-10T22:13:27.628205Z`
 bestanden aus einem frischen Ordner außerhalb von Documents.
 [GitHub-Prüfung](https://github.com/manuelk2607/Sprachwelten/actions/runs/47215620543)
 
+Der anschließende Lauf auf `main` meldete `minimatch` 11.0.8 im
+ESLint-Abhängigkeitsbaum. Die Entwicklungsabhängigkeit verwendet jetzt den
+Herstellerpatch 11.0.10. Die isolierte Auth-Prüfung hatte für einen Abruf
+ohne Worlds-Sitzung noch HTTP 200 erwartet. Sie prüft nun HTTP 403 ohne
+Cookie und behält die Prüfung der unveränderten Sitzungsdauer mit einer
+Worlds-Sitzung im Übernahmeablauf bei. Der produktive Worker-Code ist gleich.
+[Abhängigkeitshinweis](https://github.com/advisories/GHSA-3924-r96c-gp9w) ·
+[Erster QA-Lauf auf main](https://github.com/manuelk2607/Sprachwelten/actions/runs/48660628523)
+
 ## Worlds-Anmeldung als einziger Projektzugang, 3. Dezember 2026
 
 Im Zweig `fix/worlds-only-app-access` setzt der Zugriff auf persönliche

@@ -1,11 +1,20 @@
-# Sprachwelten – Fortsetzungsstand, 27. November 2026
+# Sprachwelten – Fortschritt
 
-Am 09.12. bestand der aus `e19b275` neu erstellte Mac-Build außerhalb von
-Documents den direkten Worker-Trockenlauf. Beide GitHub-Prüfungen für den
-Commit sind grün. Produktiv antwortet der bisherige Sitzungsendpunkt
-weiterhin mit HTTP 200. Der alte temporäre Build und die dazugehörige
-Cloudflare-Anmeldung sind nicht mehr vorhanden. Der Terminalablauf in
-`README.md` erstellt das geprüfte Paket und die Anmeldung bei Bedarf neu.
+Seit 10.12.2026 um 22:14 UTC läuft `e19b275` als Worker
+`eebdf8d6-5cca-4dac-8f38-b727058bb9fa` zu 100 Prozent. Reguläre Anmeldungen
+führen über Worlds Hub. Beide Lern- und Kontoseiten, der PKCE-Anmeldestart
+und der Abmeldeempfänger sind produktiv geprüft. Die direkten alten Login-
+und Sitzungsendpunkte liefern HTTP 403 ohne Sitzungscookie. Der erste
+Sitzungsabruf nach dem Upload erhielt noch HTTP 200. Die vollständige
+Live-Prüfung bestand danach ohne erneuten Upload.
+
+Vor dem Upload waren zwei Altprofile übernehmbar und keine Altsitzungen
+oder Übergangseinträge gültig. Die Freigabe verlangte keine Migration.
+Der Neon-Wiederherstellungspunkt ist `2026-12-10T22:13:27.628205Z`
+(WAL `0/57DB7C0`), die vorherige Worker-Version
+`98dcddf7-a0dc-4001-92de-7dd9207f658e`. Build und direkter Trockenlauf
+bestanden aus einem frischen Ordner außerhalb von Documents.
+[GitHub-Prüfung](https://github.com/manuelk2607/Sprachwelten/actions/runs/47215620543)
 
 ## Worlds-Anmeldung als einziger Projektzugang, 3. Dezember 2026
 
@@ -63,8 +72,8 @@ lokale Build mit nummerierten Kopien blieb im Prüfschritt hängen. Vor
 einem erneuten Build den bisherigen Ausgabeordner `dist` beiseiteschieben.
 [GitHub](https://github.com/manuelk2607/Sprachwelten/actions/runs/47129860409)
 bestätigt `04d15c3` einschließlich beider Paketprüfungen und 204 Browserfällen.
-Der [Entwurf](https://github.com/manuelk2607/Sprachwelten/pull/1) bleibt zur
-erneuten Veröffentlichung im eigenen Terminal offen.
+Der [Pull Request](https://github.com/manuelk2607/Sprachwelten/pull/1) enthält
+den veröffentlichten Stand und die Befehle für spätere Veröffentlichungen.
 
 Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
 keine laufenden Altsitzungen oder gültigen Übergangseinträge, erneut bestätigt

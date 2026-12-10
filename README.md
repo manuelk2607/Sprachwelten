@@ -141,6 +141,11 @@ Neue Quizbeiträge speichern Sprachcodes, `region_id` beziehungsweise `context_i
 
 ## Direkt im eigenen Cloudflare-Konto veröffentlichen
 
+Für einen frischen Build den bisherigen Ausgabeordner `dist` aus dem
+Projektordner verschieben, falls er vorhanden ist. Wenn nummerierte Kopien
+erneut entstehen, das Release aus einem frischen, nicht synchronisierten
+Ordner mit dem gewünschten Git-Stand bauen und dort veröffentlichen.
+
 ```sh
 npm run typecheck
 npm test
@@ -149,7 +154,36 @@ npx wrangler login
 npm run deploy:cloudflare
 ```
 
-Das TypeScript-Skript verwendet den erzeugten Worker-Build, aktiviert `workers.dev` für den Worker `sprachwelten` und übernimmt `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` aus `.env.local` als Cloudflare-Secrets. Der direkte Datenbankzugang für Migrationen wird nicht hochgeladen. Die temporäre Secret-Datei wird nach dem Aufruf entfernt. Bestehende Dashboard-Variablen und Secrets bleiben erhalten. Bei mehreren Konten `CLOUDFLARE_ACCOUNT_ID` setzen. Die neue Origin muss vor einem Anmeldetest in Neon Auth als vertrauenswürdige Domain eingetragen werden. Die Datenbank bleibt dieselbe, es werden keine Inhalte in ein neues Projekt kopiert.
+Das TypeScript-Skript verwendet den erzeugten Worker-Build für `sprachwelten` auf `workers.dev`. Es prüft die Produktionsdatenbank und den Anmeldedienst anhand von `DATABASE_URL` und `NEON_AUTH_BASE_URL` aus der Terminal-Umgebung oder `.env.local`. Bestehende Dashboard-Variablen und Secrets bleiben erhalten. Das Skript prüft den gebauten Worker vor dem Upload, erfasst die aktuelle Version für eine mögliche Rücknahme und prüft nach dem Upload die öffentlichen Lern- und Anmelderouten. Die erste Umstellung auf ausschließlichen Worlds-Zugang wartet auf das Ende noch gültiger Altsitzungen. Mit `npm run deploy:cloudflare -- --dry-run` lässt sich das Paket lokal ohne Upload prüfen.
+
+Für die erste Worlds-Umstellung auf dem Mac das Paket aus dem geprüften
+Commit `e19b275` in einem frischen lokalen Ordner außerhalb von Documents
+erstellen. Der Block startet im Sprachwelten-Repository mit installiertem
+`node_modules`. Er prüft das Paket vor der Anmeldung bei Cloudflare. Die
+Datenbankverbindung bleibt im Terminalprozess.
+
+```bash
+(
+  set -e
+  set -o pipefail
+  release_dir="$(mktemp -d /private/tmp/sprachwelten-release.XXXXXX)"
+  git archive e19b275 | tar -xf - -C "$release_dir"
+  ln -s "$PWD/node_modules" "$release_dir/node_modules"
+  cd "$release_dir"
+  npm run build
+  npm run deploy:cloudflare -- --dry-run
+  release_database="$(neon connection-string br-delicate-field-b96d9qc4 \
+    --project-id calm-tooth-60944868 --database-name sprachspiel --pooled)"
+  export XDG_CONFIG_HOME="$release_dir/cloudflare"
+  export CLOUDFLARE_ACCOUNT_ID=ec3c070d8e4f88d2fc533d7d797f2daa
+  node node_modules/wrangler/bin/wrangler.js login --device --browser=false \
+    --scopes account:read workers_scripts:write --use-keyring=false
+  trap 'node node_modules/wrangler/bin/wrangler.js logout' EXIT
+  DATABASE_URL="$release_database" \
+  NEON_AUTH_BASE_URL="https://ep-ancient-night-b9a3flsm.neonauth.c-7.eu-central-1.aws.neon.tech/sprachspiel/auth" \
+  npm run deploy:cloudflare
+)
+```
 
 Das `AI`-Binding und das `AUDIO`-Binding für den bestehenden R2-Bucket werden ebenfalls eingerichtet. Es benötigt kein zusätzliches Secret. Schlüssel und Datenbankzugänge nicht in Git oder im Chat speichern.
 

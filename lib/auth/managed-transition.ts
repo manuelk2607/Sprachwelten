@@ -9,6 +9,7 @@ export async function transitionUser(
   current: Awaited<ReturnType<typeof readManagedSession>>,
   query: PgQuery,
   revocationIssuer?: string,
+  proofOnly = false,
 ) {
   const retainedFence = revocationIssuer
     ? ` AND NOT EXISTS (
@@ -44,7 +45,7 @@ export async function transitionUser(
       "Die Anmeldung konnte nicht geprüft werden. Bitte versuche es erneut.",
       503,
     );
-  return row.retired && !row.retained
+  return row.retired && (proofOnly || !row.retained)
     ? null
     : { id: current.id, name: current.name };
 }
@@ -53,6 +54,7 @@ export async function managedTransitionIdentity(
   settings: ManagedOwnerSettings,
   query: PgQuery,
   revocationIssuer?: string,
+  proofOnly = false,
 ) {
   try {
     const duplicates = (request.headers.get("cookie") ?? "")
@@ -64,7 +66,7 @@ export async function managedTransitionIdentity(
       throw new GameError("Diese Anfrage ist nicht erlaubt.", 403);
     const current = await readManagedSession(request, settings);
     return {
-      user: await transitionUser(current, query, revocationIssuer),
+      user: await transitionUser(current, query, revocationIssuer, proofOnly),
       error: null,
     };
   } catch (error) {

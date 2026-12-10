@@ -57,24 +57,25 @@ export async function mappedLearningUser(request:Request,config:AuthConfig,query
 function profileResult(locale:Locale,message:string,status:number){
   return authError(locale,message,status);
 }
-async function createProfile(request:Request,config:AuthConfig,query:PgQuery,legacyActive:boolean){
+type LegacyProof = boolean | (() => Promise<boolean>);
+const hasProof = (proof: LegacyProof) => typeof proof === 'function' ? proof() : proof;
+async function createProfile(request:Request,config:AuthConfig,query:PgQuery,proof:LegacyProof){
  const locale:Locale=new URL(request.url).searchParams.get('locale')==='en'?'en':'de';
  if(request.method!=='POST')return new Response(null,{status:405});
  if(!sameOrigin(request,config.origin))return profileResult(locale,'Diese Anfrage ist nicht erlaubt.',403);
  const identity=await session(request,config);
  if(!identity||typeof identity.email!=='string'||!identity.email)return profileResult(locale,'Bitte melde dich erneut über Worlds Hub an.',401);
- if(legacyActive)return profileResult(locale,'Dein bisheriges Sprachwelten-Konto ist noch aktiv. Seine Beiträge werden keinem neuen Profil zugeordnet.',409);
  let form:URLSearchParams;try{form=await readWorldsForm(request,['csrf']);}catch(error){if(error instanceof GameError)return profileResult(locale,error.message,error.status);throw error;}
  if(form.get('csrf')!==identity.csrf)return profileResult(locale,'Diese Anfrage ist nicht erlaubt.',403);
+ if(!await mappedProjectAccount(identity,query)&&await hasProof(proof))return profileResult(locale,'Dein bisheriges Sprachwelten-Konto ist noch aktiv. Seine Beiträge werden keinem neuen Profil zugeordnet.',409);
  try{await createWorldsProjectAccount(identity,query);}catch(error){if(error instanceof GameError)return profileResult(locale,error.message,error.status);throw error;}
  return new Response(null,{status:303,headers:{location:worldsProjectReturn(locale,new URL(request.url).searchParams.get('next')),'cache-control':'no-store'}});
 }
 
-export async function worldsRoute(request: Request, config: AuthConfig, query: PgQuery, legacy: boolean|LearningUser=hasManagedSessionCookie(request)) {
+export async function worldsRoute(request: Request, config: AuthConfig, query: PgQuery, proof: LegacyProof=false) {
   const url = new URL(request.url), {pathname} = url;
-  const legacyActive=!!legacy;
   if (url.origin !== config.origin) return new Response(null, {status: 404});
-  if (pathname === "/auth/worlds/profile") return createProfile(request,config,query,legacyActive);
+  if (pathname === "/auth/worlds/profile") return createProfile(request,config,query,proof);
   if (pathname === "/auth/start" || pathname === "/auth/login") {
     const next=url.searchParams.get('next');
     const loginConfig=worldsRoomReturn(next)?{...config,returnPaths:[...(config.returnPaths??worldsReturnPaths),next]}:config;
@@ -99,7 +100,8 @@ export async function worldsRoute(request: Request, config: AuthConfig, query: P
   // UI eligibility only. This never authenticates a native owner or writes a
   // mapping; both proofs are revalidated by the existing confirmation routes.
   if(pathname==='/auth/worlds/recovery')return Response.json({eligible:!!identity&&!mapped},{status:!identity?401:mapped?409:200,headers:{'cache-control':'no-store','x-robots-tag':'noindex, nofollow'}});
-  if (pathname === "/auth/status") return Response.json({user: legacyActive ? null : user ?? null});
+  if (pathname === "/auth/status") return Response.json({user: user ?? null});
+  const legacyActive=!!identity?.email&&!mapped&&await hasProof(proof);
   const en = pathname === "/auth/worlds-en";
   const title = translate('Worlds-Anmeldung',en?'en':'de');
   const continueLabel = translate("Weiter zu Sprachwelten",en?"en":"de");
@@ -110,10 +112,8 @@ export async function worldsRoute(request: Request, config: AuthConfig, query: P
   const learning = worldsProjectReturn(locale,next);
   const returnLink = escapeHtml(learning);
   const t=(text:string)=>escapeHtml(translate(text,locale));
-  const sameOwner=typeof legacy==='object'&&legacy.id===user?.id;
-  const status = mapped&&!mapped.active ? `<p>${t('Dieses Sprachwelten-Profil ist nicht verfügbar. Bitte wende dich an die Administration.')}</p>` : user && legacyActive&&!sameOwner
-    ? `<p>${t('Melde dich vor dem Wechsel zu Worlds von deinem aktuellen Sprachwelten-Konto ab.')}</p><p><a href="${returnLink}">${t('Zurück zum Lernen')}</a></p>`
-    : user ? `<p>${sameOwner?t('Dieses Konto ist bereits mit Worlds verbunden.'):''}</p><p><a class="button primary" href="${returnLink}">${continueLabel}</a></p>` : identity
+  const status = mapped&&!mapped.active ? `<p>${t('Dieses Sprachwelten-Profil ist nicht verfügbar. Bitte wende dich an die Administration.')}</p>`
+    : user ? `<p><a class="button primary" href="${returnLink}">${continueLabel}</a></p>` : identity
     ? `<p>${t('Diese Worlds-Identität ist noch keinem Sprachwelten-Konto zugeordnet.')}</p>`
     : `<a href="${escapeHtml(worldsLoginHref(locale,isWorldsProjectReturn(next)?next:pathname))}">${loginLabel}</a>`;
   const create = identity&&!mapped&&!legacyActive&&/^[A-Za-z0-9_-]{32,128}$/.test(identity.csrf)

@@ -1,4 +1,91 @@
-# Sprachwelten – Fortsetzungsstand, 27. November 2026
+# Sprachwelten – Fortschritt
+
+Seit 10.12.2026 um 22:14 UTC läuft `e19b275` als Worker
+`eebdf8d6-5cca-4dac-8f38-b727058bb9fa` zu 100 Prozent. Reguläre Anmeldungen
+führen über Worlds Hub. Beide Lern- und Kontoseiten, der PKCE-Anmeldestart
+und der Abmeldeempfänger sind produktiv geprüft. Die direkten alten Login-
+und Sitzungsendpunkte liefern HTTP 403 ohne Sitzungscookie. Der erste
+Sitzungsabruf nach dem Upload erhielt noch HTTP 200. Die vollständige
+Live-Prüfung bestand danach ohne erneuten Upload.
+
+Vor dem Upload waren zwei Altprofile übernehmbar und keine Altsitzungen
+oder Übergangseinträge gültig. Die Freigabe verlangte keine Migration.
+Der Neon-Wiederherstellungspunkt ist `2026-12-10T22:13:27.628205Z`
+(WAL `0/57DB7C0`), die vorherige Worker-Version
+`98dcddf7-a0dc-4001-92de-7dd9207f658e`. Build und direkter Trockenlauf
+bestanden aus einem frischen Ordner außerhalb von Documents.
+[GitHub-Prüfung](https://github.com/manuelk2607/Sprachwelten/actions/runs/47215620543)
+
+## Worlds-Anmeldung als einziger Projektzugang, 3. Dezember 2026
+
+Im Zweig `fix/worlds-only-app-access` setzt der Zugriff auf persönliche
+Inhalte, Lernstände und Rollen eine aktive, zugeordnete Worlds-Sitzung
+voraus. Die bisherigen Zugangsdaten prüfen nach der Worlds-Anmeldung
+weiterhin die Übernahme eines Altprofils. Eine native Sitzung für diesen
+Nachweis gibt persönliche Projektdaten erst nach der bestätigten Zuordnung
+und nur über die Worlds-Sitzung frei. Die unveränderte Profil-ID erhält die
+Beziehungen zu Beiträgen, Vokabelheften und Lernständen. Die normale
+Sprachwelten-Anmeldung bleibt nur im separaten Betrieb ohne Worlds verfügbar.
+235 Tests, Typprüfung, Lint, Übersetzungsprüfung, Build und der Cloudflare-
+Trockenlauf bestanden. 20 gezielte Browserfälle in DE und EN bestanden mit
+Chromium bei 1280 px und WebKit bei 320 px.
+Der erste GitHub-Lauf stoppte beim Abhängigkeitsaudit wegen fünf Meldungen
+in vier indirekten Abhängigkeiten. Der Korrekturcommit aktualisiert
+`cross-spawn` auf 7.1.2, `minimatch` auf 11.0.8, `terser` auf 5.51.4 und `ws`
+auf 8.23.0. Nach `npm ci` bestanden der vollständige Audit ohne Ausnahmen,
+Lint, Typprüfung, Build und der Cloudflare-Trockenlauf erneut.
+Der [GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47006982229)
+für `92aaf09` bestand einschließlich Audit, Worker-Paketprüfungen, 156
+allgemeinen und 48 Worlds-Browserfällen. Die neue befristete Cloudflare-
+Anmeldung wurde bestätigt. Beim anschließenden Upload lieferte Version
+`5be5a511-6332-478d-badb-fc47c7cc72ac` für Lernseiten und Anmelderouten HTTP
+404. Rücknahme auf `98dcddf7-a0dc-4001-92de-7dd9207f658e` zu 100 Prozent.
+Beide Lern- und Kontoseiten, der PKCE-Start und der Abmeldeempfänger sind
+danach live bestätigt. Keine Datenbankänderung bei der Rücknahme.
+
+Der Release startet den fertig gebauten Worker vor dem Upload lokal mit
+synthetischen Bindungen. Er prüft beide Lernseiten, Worlds-Routen und den
+gesperrten direkten Altlogin. Der alte lokale Build mit doppelten
+Artefaktdateien bestand die Routenprüfung nicht. Ein frischer Build bestand
+den Produktions-Trockenlauf. Ein Testworker ohne Lernroute wurde mit 404
+abgewiesen. Die [GitHub-Prüfung](https://github.com/manuelk2607/Sprachwelten/actions/runs/47076109361)
+für `d61603f` bestand inklusive 235 Tests, Typprüfung, Lint, Audit, Build,
+beider Paketprüfungen, 156 allgemeiner und 48 Worlds-Browserfälle.
+Das Paket der veröffentlichten Version enthielt 36 Routen. Gegenüber der
+Rücknahmeversion fehlten 16 Routen, darunter `/lernen`, `/en/learn`,
+`/auth/:action` sowie Lern-API-Routen. Die Ursache des unvollständigen
+Builds ist offen. Der Release erfasst jetzt die zuvor aktive Worker-Version
+und prüft nach dem Upload Lern- und Kontoseiten in DE/EN, PKCE-Anmeldestart,
+Abmeldeempfänger und gesperrten direkten Altlogin. Typprüfung, Lint, zwei
+gezielte Prüftests und der Produktions-Trockenlauf bestanden. Die neue
+Live-Prüfung steht für die noch ausstehende Veröffentlichung aus. Der
+[GitHub-Lauf](https://github.com/manuelk2607/Sprachwelten/actions/runs/47127070532)
+für `b50435c` bestand inklusive Audit, Build, beiden Paketprüfungen, 156
+allgemeiner und 48 Worlds-Browserfälle.
+Der zusätzliche anonyme Abruf von `/api/auth/get-session` unterscheidet
+jetzt auch einen erreichbaren älteren Worker von der Worlds-Umstellung.
+Er erwartet HTTP 403 ohne Cookie. Die weiterhin aktive Rücknahmeversion
+antwortet mit HTTP 200 und wird korrekt als früherer Stand erkannt.
+Drei gezielte Tests, Typprüfung und Lint bestanden. Ein frischer Build
+bestand den Trockenlauf mit deaktivierter Dateiüberwachung. Der vorhandene
+lokale Build mit nummerierten Kopien blieb im Prüfschritt hängen. Vor
+einem erneuten Build den bisherigen Ausgabeordner `dist` beiseiteschieben.
+[GitHub](https://github.com/manuelk2607/Sprachwelten/actions/runs/47129860409)
+bestätigt `04d15c3` einschließlich beider Paketprüfungen und 204 Browserfällen.
+Der [Pull Request](https://github.com/manuelk2607/Sprachwelten/pull/1) enthält
+den veröffentlichten Stand und die Befehle für spätere Veröffentlichungen.
+
+Die produktive Bestandsabfrage fand zwei noch übernehmbare Altprofile und
+keine laufenden Altsitzungen oder gültigen Übergangseinträge, erneut bestätigt
+am 03.12. Das Deploy-Skript liest diese Sitzungszahlen unmittelbar vor
+der ersten Worlds-only-Veröffentlichung und stoppt bei laufenden Altsitzungen
+oder gültigen Übergangseinträgen. Die Abfrage auf der Produktionsdatenbank
+und drei gezielte Tests bestanden. Spätere Uploads im bereits aktiven
+Worlds-only-Modus benötigen diese Abfrage nicht. Der Stand benötigt keine
+neue Migration. Nummerierte Kopien entstanden erneut im lokalen Build-Ordner.
+Ein Build in einem frischen temporären Ordner bleibt davon getrennt.
+Die zu 100 Prozent laufende Version `98dcddf7-a0dc-4001-92de-7dd9207f658e`
+ist als Rücknahmeziel bestätigt.
 
 ## Unvollständiger Rücksprung von der Worlds-Anmeldung
 

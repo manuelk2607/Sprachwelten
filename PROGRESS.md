@@ -10,6 +10,8 @@ für anonyme Zugriffe auf die privaten Beiträge. Die vorherige Version
 `eebdf8d6-5cca-4dac-8f38-b727058bb9fa` bleibt der Rücknahmepunkt.
 Der Inhaber des verknüpften Altprofils bestätigte die sichtbaren bisherigen
 Beiträge nach der Worlds-Anmeldung im Produktivbrowser.
+GitHub Actions bestätigte 156 allgemeine und 48 Worlds-Browserfälle sowie
+die isolierte Auth- und HTTP-Integration.
 [GitHub-Checks](https://github.com/manuelk2607/Sprachwelten/actions/runs/48662030040) ·
 [Isolierte Auth- und HTTP-Integration](https://github.com/manuelk2607/Sprachwelten/actions/runs/48662029981)
 

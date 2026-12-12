@@ -71,6 +71,10 @@ if (preflight.error && "code" in preflight.error && preflight.error.code === "ET
 if (preflight.error) throw preflight.error;
 if (preflight.status !== 0) throw new Error("Sprachwelten Worker route checks failed before upload.");
 
+// Local route checks use no provider session. Bind the real service only in the upload configuration.
+config.services = [...(config.services ?? []), {binding: "WORLDS_LOCALE", service: "worlds-hub", entrypoint: "WorldsLocale"}];
+writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+
 const wrangler = "node_modules/wrangler/bin/wrangler.js";
 let previousVersion: string | undefined;
 if (productionSql) {

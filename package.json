@@ -33,7 +33,7 @@
   "dependencies": {
     "@neondatabase/auth": "0.6.0-beta",
     "@neondatabase/serverless": "1.2.0",
-    "@worlds-hub/auth": "https://codeload.github.com/manuelk2607/Worlds-Hub/tar.gz/a8f1d3e570197063a2b6b9848c58389378c7f9ab",
+    "@worlds-hub/auth": "https://codeload.github.com/manuelk2607/Worlds-Hub/tar.gz/7c9158da0d46ef0ac0bdff49b6c7318a4cec2d3c",
     "lucide-react": "^1.31.0",
     "next": "16.4.5",
     "react": "19.3.1",

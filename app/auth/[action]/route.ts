@@ -5,7 +5,8 @@ import { projectIdentity, projectLegacyProof, projectManagedOwner, worldsConfig,
 import { worldsPaths, worldsRoute } from "@/lib/auth/worlds";
 import {projectStatus} from '@/lib/auth/project-identity';
 import {managedLinkRoute} from '@/lib/auth/worlds-managed-link';
-import {worldsManagedLinkPaths,worldsProjectReturn} from '@/lib/auth/worlds-link';
+import type {WorldsLocaleService} from '@worlds-hub/auth';
+import {localizedWorldsReturn,worldsManagedLinkPaths,worldsProjectReturn} from '@/lib/auth/worlds-link';
 import {authError} from '@/lib/auth/worlds-document';
 import {projectLogout} from '@/lib/auth/worlds-logout';
 import {getAuth} from '@/lib/auth/server';
@@ -15,6 +16,13 @@ import {receiveWorldsSessionEvent} from '@/lib/auth/session-events';
 async function handle(request: Request) {
   const config = worldsConfig();
   const url = new URL(request.url);
+  if (config?.origin === url.origin && url.pathname === '/auth/callback' && request.method === 'GET') {
+    try {
+      const {env} = await import('cloudflare:workers');
+      const service = (env as {WORLDS_LOCALE?: WorldsLocaleService}).WORLDS_LOCALE;
+      if (service) config.localePreference = {service,returnPath:localizedWorldsReturn};
+    } catch { /* Local Node tests and builds have no Cloudflare binding. */ }
+  }
   if(config && url.pathname===sessionRevocationPath)
     return receiveWorldsSessionEvent(request,config,process.env);
   let response: Response;

@@ -37,13 +37,18 @@ export function I18nProvider({
     try {
       stored = localStorage.getItem("sprachwelten-language");
     } catch {}
+    const adopted = document.cookie.match(/(?:^|; *)__Host-worlds-locale=(de|en)(?=;|$)/)?.[1];
     const preferred =
-      explicit ?? (stored === "de" || stored === "en" ? stored : null);
+      explicit ?? (adopted === "de" || adopted === "en" ? adopted : null) ??
+      (stored === "de" || stored === "en" ? stored : null);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Hydrate the route or saved browser language once.
     if (preferred) setLanguage(preferred);
   }, []);
   const setLocale = useCallback((value: Locale) => {
     setLanguage(value);
+    if (/(?:^|; *)__Host-worlds-locale=/.test(document.cookie)) {
+      document.cookie = `__Host-worlds-locale=${value}; Path=/; Max-Age=31536000; Secure; SameSite=Lax`;
+    }
     try {localStorage.setItem("sprachwelten-language", value);} catch {/* The current tab can still change language when storage is blocked. */}
   }, []);
   useEffect(() => {

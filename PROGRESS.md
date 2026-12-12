@@ -1,5 +1,12 @@
 # Sprachwelten – Fortschritt
 
+## Zentrale Sprachpräferenz beim Worlds-Login, 12. Dezember 2026
+
+Der Worlds-Rücksprung übernimmt die zentrale Sprache und erhält
+das Lernziel, Profil oder den Spielraum. Die Fremdsprachenwahl für
+Lerninhalte bleibt eigenständig. Tests, Typprüfung, Build und der
+Worker-Trockenlauf bestanden. Die produktive Prüfung steht aus.
+
 Der Beitragshotfix `6db0023` läuft als Worker
 `abb81556-40b5-4980-8bb1-fb1e4ea786ae`. Lokal bestanden 241 Tests,
 Typprüfung, Lint, Übersetzungsprüfung, Build und der Worker-Trockenlauf.
